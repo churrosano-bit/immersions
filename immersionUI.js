@@ -327,29 +327,18 @@ class ImmersionUI {
         nextButton.background = "#39e600";
       }
       nextButton.scene.unmuteAll();
+      const nextStand =
+        nextButton.scene.stands[nextButton.scene.currentStandIndex + 1];
       if (
-        nextButton.scene.stands[nextButton.scene.currentStandIndex + 1].name ==
-          "GATE_STAND" &&
-        nextButton.scene.stands[nextButton.scene.currentStandIndex + 1]
-          .standSign.isPickable == false
+        nextStand &&
+        nextStand.name == "GATE_STAND" &&
+        nextStand.standSign.isPickable == false
       ) {
         // still loading
       } else {
         nextButton.scene.goNextStand();
         nextButton.scene.immersionUI.setCurrentButtonActive(false);
-        nextButton.scene.immersionUI.previousButton.isEnabled = true;
-        if (
-          nextButton.scene.currentStandIndex <
-          nextButton.scene.stands.length - 1
-        ) {
-          if (nextButton.scene.noMoreStands()) {
-            nextButton.isEnabled = false;
-          } else {
-            nextButton.isEnabled = true;
-          }
-        } else {
-          nextButton.isEnabled = true;
-        }
+        nextButton.scene.updateNavButtons();
 
         nextButton.scene.currentStand().attachCamera(true);
       }
@@ -398,12 +387,7 @@ class ImmersionUI {
       previousButton.scene.unmuteAll();
       previousButton.scene.goPreviousStand();
       previousButton.scene.immersionUI.setCurrentButtonActive(false);
-      if (previousButton.scene.currentStandIndex > 0) {
-        previousButton.isEnabled = true;
-      } else {
-        previousButton.isEnabled = false;
-      }
-      previousButton.scene.immersionUI.nextButton.isEnabled = true;
+      previousButton.scene.updateNavButtons();
 
       previousButton.scene.currentStand().attachCamera(true);
     });

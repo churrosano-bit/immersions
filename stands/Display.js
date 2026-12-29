@@ -469,14 +469,12 @@ class Display extends Stand {
                     },
                 );
                 this.sound = "onpress"; // doesn't play again the track automatically
-                const matrix = this.plinth.computeWorldMatrix(true);
-                const soundPosition = BABYLON.Vector3.TransformCoordinates(
-                    new BABYLON.Vector3(
-                        this.plinth.position.x,
-                        1.5,
-                        this.plinth.position.z,
-                    ),
-                    matrix,
+                this.plinth.computeWorldMatrix(true);
+                const plinthPosition = this.plinth.getAbsolutePosition();
+                const soundPosition = new BABYLON.Vector3(
+                    plinthPosition.x,
+                    plinthPosition.y + (1.5 - this.plinth.position.y),
+                    plinthPosition.z,
                 );
                 this.soundTrack.setPosition(soundPosition);
                 this.scene.unmuteAll(true);

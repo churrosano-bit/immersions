@@ -440,10 +440,7 @@ class Stand extends BABYLON.TransformNode {
             let lookingAt = this.lookingAt.clone();
             let position = this.position;
             this.scene.activeCamera.anim.onAnimationEnd = function () {
-                if (scene.noMoreStands() == false)
-                    scene.immersionUI.nextButton.isEnabled = true;
-                if (scene.currentStandIndex > 0)
-                    scene.immersionUI.previousButton.isEnabled = true;
+                scene.updateNavButtons();
                 scene.activeCamera.setTarget(lookingAt);
                 scene.activeCamera.position.x = position.x;
                 scene.activeCamera.position.y = scene.viewHeight;

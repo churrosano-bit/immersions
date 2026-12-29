@@ -512,6 +512,7 @@ class Immersion extends BABYLON.Scene {
       });
     }
     this.goFirstStand();
+    this.updateNavButtons();
     this.currentStand().attachCamera(false);
     this.automatedActions();
     this.immersionUI.automatedActions();
@@ -647,6 +648,30 @@ class Immersion extends BABYLON.Scene {
     }
   }
 
+  /**
+   * Enables or disables the Next and Previous buttons for the current stand.
+   * Next is enabled only if a later stand that is not a Link exists.
+   * Previous is enabled only if an earlier stand exists that is neither a Link nor a Teleporter.
+   */
+  updateNavButtons() {
+    const ui = this.immersionUI;
+    if (!ui || !ui.nextButton || !ui.previousButton) return;
+    let hasPrevious = false;
+    if (this.currentStandIndex > 0) {
+      for (let s = this.currentStandIndex - 1; s >= 0; s--) {
+        if (
+          !(this.stands[s] instanceof Link) &&
+          !(this.stands[s] instanceof Teleporter)
+        ) {
+          hasPrevious = true;
+          break;
+        }
+      }
+    }
+    ui.previousButton.isEnabled = hasPrevious;
+    ui.nextButton.isEnabled = !this.noMoreStands();
+  }
+
   setCurrentStand(name) {
     for (const stand of this.stands) {
       if (stand.name == name) var st = this.stands.indexOf(stand);
@@ -656,20 +681,7 @@ class Immersion extends BABYLON.Scene {
     } else {
       this.currentStandIndex = st;
       this.immersionUI.setCurrentButtonActive(false);
-      if (this.currentStandIndex > 0) {
-        this.immersionUI.previousButton.isEnabled = true;
-      } else {
-        this.immersionUI.previousButton.isEnabled = false;
-      }
-      if (this.currentStandIndex < this.stands.length - 1) {
-        if (this.noMoreStands()) {
-          this.immersionUI.nextButton.isEnabled = false;
-        } else {
-          this.immersionUI.nextButton.isEnabled = true;
-        }
-      } else {
-        this.immersionUI.nextButton.isEnabled = true;
-      }
+      this.updateNavButtons();
 
       this.stands[this.currentStandIndex].attachCamera(true);
     }
@@ -931,15 +943,10 @@ class Immersion extends BABYLON.Scene {
     if (scene.counterCheckDistance == 10) {
       scene.meshes.forEach((element) => {
         if (element.hidingDistance) {
-          var global_position = element.position;
-          if (element.parent && element.parent.position) {
-            // if no parent or parent is a root (instantiateModelsToScene from Mixamo)
-            const matrix = element.computeWorldMatrix(true);
-            global_position = BABYLON.Vector3.TransformCoordinates(
-              element.position,
-              matrix
-            );
-          }
+          // World position of the mesh origin (handles parented meshes).
+          // Force the world matrix update so a parent moved this frame is included.
+          element.computeWorldMatrix(true);
+          const global_position = element.getAbsolutePosition();
           if (
             global_position.subtract(scene.activeCamera.position).length() <
               element.hidingDistance &&
